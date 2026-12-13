@@ -499,6 +499,7 @@ enum SignatureRule {
 fn method_signature_rules<'a>(
     methods: &BTreeMap<String, FunctionHit>,
     names: &'a [String],
+    crate_ids: &HashMap<&String, Option<u64>>,
 ) -> anyhow::Result<HashMap<&'a str, SignatureRule>> {
     let mut rules = HashMap::new();
     for name in names.iter().map(String::as_str) {
@@ -514,7 +515,7 @@ fn method_signature_rules<'a>(
         if !matches!(rules[name], SignatureRule::CrateId) {
             continue;
         }
-        if let Some(id) = rust_crate_id(symbol) {
+        if let Some(id) = crate_ids[symbol] {
             label.clear();
             write!(label, "{name} [{id:x}]")?;
             if !rules.contains_key(label.as_str()) && seen_ids.insert((name, id)) {
@@ -535,7 +536,12 @@ fn write_methods<D: for<'a> Demangler<'a, 'a>, W: Write>(
         .keys()
         .map(|symbol| demangler.demangle(symbol).map(std::borrow::Cow::into_owned))
         .collect::<std::io::Result<Vec<_>>>()?;
-    let rules = method_signature_rules(methods, &names)?;
+    // Demangle each symbol at most once: cache crate IDs and reuse them below.
+    let crate_ids = methods
+        .keys()
+        .map(|symbol| (symbol, rust_crate_id(symbol)))
+        .collect::<HashMap<&String, Option<u64>>>();
+    let rules = method_signature_rules(methods, &names, &crate_ids)?;
     // methods
     writer.write_event(Event::Start(BytesStart::new("methods")))?;
 
@@ -545,7 +551,7 @@ fn write_methods<D: for<'a> Demangler<'a, 'a>, W: Write>(
         match rules[name] {
             SignatureRule::NoSuffix => {}
             SignatureRule::CrateId => {
-                let id = rust_crate_id(symbol).ok_or_else(|| {
+                let id = crate_ids[symbol].ok_or_else(|| {
                     anyhow::anyhow!("Missing crate ID for validated symbol {symbol}")
                 })?;
                 write!(signature, " [{id:x}]")?;

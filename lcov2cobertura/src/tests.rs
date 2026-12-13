@@ -235,6 +235,80 @@ fn test_rust_method_signatures_preserve_hit_counts() {
 }
 
 #[test]
+fn test_mixed_collision_rules_and_stable_names() {
+    // One class exercising all three signature rules at once:
+    // - demo::f twice with different crate IDs -> CrateId suffixes
+    // - demo::g twice with the same crate ID -> Symbol fallback for the group
+    // - namedFn once, not a mangled symbol -> NoSuffix
+    let lcov = "SF:demo/lib.rs\nFN:1,_RNvCsa000000_4demo1f\nFNDA:7,_RNvCsa000000_4demo1f\nFN:2,_RNvCsa000000_4demo1gC3alt\nFNDA:2,_RNvCsa000000_4demo1gC3alt\nFN:3,_RNvCsa000000_4demo1gC3dep\nFNDA:0,_RNvCsa000000_4demo1gC3dep\nFN:4,_RNvCsb000000_4demo1f\nFNDA:3,_RNvCsb000000_4demo1f\nFN:5,namedFn\nFNDA:1,namedFn\nDA:1,16\nDA:2,16\nDA:3,16\nDA:4,16\nDA:5,16\nend_of_record\n";
+    let coverage = parse_lines(lcov.as_bytes().lines(), ".", &[]).unwrap();
+    let xml = coverage_to_string(&coverage, 0, demangle::RustDemangler::new()).unwrap();
+
+    // Disambiguation must never leak into the name attribute: methods keep
+    // their demangled names even when signatures differ.
+    let names: Vec<String> = regex::Regex::new(r#"<method name="([^"]*)""#)
+        .unwrap()
+        .captures_iter(&xml)
+        .map(|capture| capture[1].to_owned())
+        .collect();
+    assert_eq!(
+        names,
+        ["demo::f", "demo::g", "demo::g", "demo::f", "namedFn"]
+    );
+
+    let expected = r#"<?xml version="1.0" ?>
+<!DOCTYPE coverage SYSTEM "https://cobertura.sourceforge.net/xml/coverage-04.dtd">
+<coverage branch-rate="0" branches-covered="0" branches-valid="0" complexity="0" line-rate="1" lines-covered="5" lines-valid="5" timestamp="0" version="2.0.3">
+    <sources>
+        <source>.</source>
+    </sources>
+    <packages>
+        <package line-rate="1" branch-rate="0" name="demo" complexity="0">
+            <classes>
+                <class branch-rate="0" complexity="0" filename="demo/lib.rs" line-rate="1" name="demo.lib.rs">
+                    <methods>
+                        <method name="demo::f" signature=" [843f942282]" complexity="0" line-rate="1" branch-rate="1">
+                            <lines>
+                                <line hits="7" number="1" branch="false"/>
+                            </lines>
+                        </method>
+                        <method name="demo::g" signature=" [_RNvCsa000000_4demo1gC3alt]" complexity="0" line-rate="1" branch-rate="1">
+                            <lines>
+                                <line hits="2" number="2" branch="false"/>
+                            </lines>
+                        </method>
+                        <method name="demo::g" signature=" [_RNvCsa000000_4demo1gC3dep]" complexity="0" line-rate="0" branch-rate="0">
+                            <lines>
+                                <line hits="0" number="3" branch="false"/>
+                            </lines>
+                        </method>
+                        <method name="demo::f" signature=" [917922f2c2]" complexity="0" line-rate="1" branch-rate="1">
+                            <lines>
+                                <line hits="3" number="4" branch="false"/>
+                            </lines>
+                        </method>
+                        <method name="namedFn" signature="" complexity="0" line-rate="1" branch-rate="1">
+                            <lines>
+                                <line hits="1" number="5" branch="false"/>
+                            </lines>
+                        </method>
+                    </methods>
+                    <lines>
+                        <line branch="false" hits="16" number="1"/>
+                        <line branch="false" hits="16" number="2"/>
+                        <line branch="false" hits="16" number="3"/>
+                        <line branch="false" hits="16" number="4"/>
+                        <line branch="false" hits="16" number="5"/>
+                    </lines>
+                </class>
+            </classes>
+        </package>
+    </packages>
+</coverage>"#;
+    assert_eq!(xml, expected);
+}
+
+#[test]
 fn test_demangle_rust() {
     let lcov = "TN:\nSF:foo/foo.cpp\nFN:3,_RNvC6_123foo3bar\nFNDA:1,_RINbNbCskIICzLVDPPb_5alloc5alloc8box_freeDINbNiB4_5boxed5FnBoxuEp6OutputuEL_ECs1iopQbuBiw2_3std\nFN:8,_RC3foo.llvm.9D1C9369\nFNDA:1,_RC3foo.llvm.9D1C9369\nDA:3,1\nDA:5,1\nDA:8,1\nDA:10,1\nend_of_record";
     let demangler = demangle::RustDemangler::new();

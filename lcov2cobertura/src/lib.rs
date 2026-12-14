@@ -20,7 +20,7 @@ pub use cobertura_split::{cobertura_xml_split, corbertura_xml_split};
 pub use demangle::{CppDemangler, Demangler, NullDemangler, RustDemangler};
 
 #[allow(clippy::cast_precision_loss)]
-fn percent(a: usize, b: usize) -> f64 {
+fn rate(a: usize, b: usize) -> f64 {
     if a == 0 { 0. } else { b as f64 / a as f64 }
 }
 
@@ -35,10 +35,10 @@ struct Summary {
 
 impl Summary {
     fn branch_rate(&self) -> f64 {
-        percent(self.branches_total, self.branches_covered)
+        rate(self.branches_total, self.branches_covered)
     }
     fn line_rate(&self) -> f64 {
-        percent(self.lines_total, self.lines_covered)
+        rate(self.lines_total, self.lines_covered)
     }
 }
 

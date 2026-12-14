@@ -108,7 +108,7 @@ type FunctionHit = (usize, usize);
 
 /// Class data of coverage info
 #[derive(Debug, Default)]
-pub struct Class {
+struct Class {
     name: String,
     lines: HashMap<usize, Branch>,
     methods: BTreeMap<String, FunctionHit>, // for deterministic sorted XML
@@ -150,7 +150,7 @@ impl CompSummary for Class {
 
 /// Branch data of coverage info
 #[derive(Debug, Default)]
-pub struct Branch {
+struct Branch {
     #[allow(clippy::struct_field_names)]
     branch: bool,
     branches_total: usize,

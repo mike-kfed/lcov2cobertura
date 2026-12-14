@@ -10,5 +10,7 @@ Cargo.lock
 **/*.rs.bk
 
 *.xml
+# Test fixtures that must be tracked despite the *.xml rule
+!lcov2cobertura/tests/data/*.xml
 /outdir/
 /cobertura_examples/

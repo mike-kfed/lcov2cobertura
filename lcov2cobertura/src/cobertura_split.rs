@@ -14,6 +14,9 @@ use crate::XML_HEADER;
 
 const MAX_SIZE: usize = 9_500_000; // Use below 10 megabytes to be on the safe side
 
+/// Splits a cobertura XML file into smaller chunks that fit GitLab's artifact
+/// size limit.
+///
 /// Algorithm:
 ///
 /// - Read from XML file using streaming parser.
@@ -24,7 +27,7 @@ const MAX_SIZE: usize = 9_500_000; // Use below 10 megabytes to be on the safe s
 /// # Errors
 ///
 /// IO Errors
-pub fn corbertura_xml_split<P: AsRef<Path>>(filename: P) -> anyhow::Result<()> {
+pub fn cobertura_xml_split<P: AsRef<Path>>(filename: P) -> anyhow::Result<()> {
     let source_fn = std::path::PathBuf::from(filename.as_ref());
     let mut file_no = 1;
     let mut reader = Reader::from_file(filename)?;
@@ -115,4 +118,15 @@ pub fn corbertura_xml_split<P: AsRef<Path>>(filename: P) -> anyhow::Result<()> {
     }
 
     Ok(())
+}
+
+/// Deprecated alias for [`cobertura_xml_split`], kept for backwards
+/// compatibility. The original name contained a typo ("corbertura").
+///
+/// # Errors
+///
+/// IO Errors
+#[deprecated(since = "1.0.11", note = "use `cobertura_xml_split` instead")]
+pub fn corbertura_xml_split<P: AsRef<Path>>(filename: P) -> anyhow::Result<()> {
+    cobertura_xml_split(filename)
 }

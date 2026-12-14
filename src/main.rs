@@ -97,7 +97,7 @@ fn main() -> anyhow::Result<()> {
     }
 
     if args.split_xml {
-        lcov2xml::corbertura_xml_split(&args.output)?;
+        lcov2xml::cobertura_xml_split(&args.output)?;
     }
     Ok(())
 }

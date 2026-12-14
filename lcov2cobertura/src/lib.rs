@@ -15,7 +15,8 @@ mod cobertura_split;
 mod demangle;
 mod tests;
 
-pub use cobertura_split::corbertura_xml_split;
+#[allow(deprecated)]
+pub use cobertura_split::{cobertura_xml_split, corbertura_xml_split};
 pub use demangle::{CppDemangler, Demangler, NullDemangler, RustDemangler};
 
 #[allow(clippy::cast_precision_loss)]

@@ -70,7 +70,7 @@ trait CompSummary {
 /// Package data of coverage info
 #[derive(Debug, Default)]
 struct Package {
-    classes: HashMap<String, Class>,
+    classes: BTreeMap<String, Class>,
 }
 
 impl Package {
@@ -161,7 +161,7 @@ pub struct Branch {
 /// Coverage information collected while parsing
 #[derive(Debug, Default)]
 pub struct CoverageData {
-    packages: HashMap<String, Package>,
+    packages: BTreeMap<String, Package>,
     base_dir: String,
     cdsummary: Summary, // FIXME remove this, done by summary trait!?
 }

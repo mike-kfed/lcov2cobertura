@@ -1,0 +1,54 @@
+<?xml version="1.0" ?>
+<!DOCTYPE coverage SYSTEM "https://cobertura.sourceforge.net/xml/coverage-04.dtd">
+<coverage branch-rate="0" branches-covered="0" branches-valid="0" complexity="0" line-rate="0.75" lines-covered="3" lines-valid="4" timestamp="1346815648000" version="2.0.3">
+    <sources>
+        <source>.</source>
+    </sources>
+    <packages>
+        <package line-rate="0.5" branch-rate="0" name="alpha" complexity="0">
+            <classes>
+                <class branch-rate="0" complexity="0" filename="alpha/first.rs" line-rate="1" name="alpha.first.rs">
+                    <methods>
+                    </methods>
+                    <lines>
+                        <line branch="false" hits="1" number="1"/>
+                    </lines>
+                </class>
+                <class branch-rate="0" complexity="0" filename="alpha/second.rs" line-rate="0" name="alpha.second.rs">
+                    <methods>
+                    </methods>
+                    <lines>
+                        <line branch="false" hits="0" number="1"/>
+                    </lines>
+                </class>
+            </classes>
+        </package>
+        <package line-rate="1" branch-rate="0" name="mid" complexity="0">
+            <classes>
+                <class branch-rate="0" complexity="0" filename="mid/single.rs" line-rate="1" name="mid.single.rs">
+                    <methods>
+                    </methods>
+                    <lines>
+                        <line branch="false" hits="5" number="1"/>
+                    </lines>
+                </class>
+            </classes>
+        </package>
+        <package line-rate="1" branch-rate="0" name="zoo" complexity="0">
+            <classes>
+                <class branch-rate="0" complexity="0" filename="zoo/last.rs" line-rate="1" name="zoo.last.rs">
+                    <methods>
+                        <method name="zFunc" signature="" complexity="0" line-rate="1" branch-rate="1">
+                            <lines>
+                                <line hits="1" number="1" branch="false"/>
+                            </lines>
+                        </method>
+                    </methods>
+                    <lines>
+                        <line branch="false" hits="1" number="1"/>
+                    </lines>
+                </class>
+            </classes>
+        </package>
+    </packages>
+</coverage>

@@ -153,6 +153,35 @@ fn test_generate_cobertura_xml() {
 }
 
 #[test]
+fn test_multi_package_deterministic_ordering() {
+    // Packages and classes are inserted in scrambled (non-alphabetical) order
+    // on purpose: the XML output must be sorted by key, never by hash order
+    // or insertion order.
+    let lcov = "SF:zoo/last.rs\nDA:1,1\nFN:1,zFunc\nFNDA:1,zFunc\nend_of_record\nSF:alpha/first.rs\nDA:1,1\nend_of_record\nSF:alpha/second.rs\nDA:1,0\nend_of_record\nSF:mid/single.rs\nDA:1,5\nend_of_record\n";
+    let xml = include_str!("../tests/data/multi_package_deterministic_ordering.xml");
+    let to_xml = |input: &str| {
+        let result = parse_lines(input.as_bytes().lines(), ".", &[]).unwrap();
+        coverage_to_string(&result, 1_346_815_648_000, demangle::NullDemangler::new()).unwrap()
+    };
+
+    // Golden snapshot: packages alphabetical, classes alphabetical within each
+    // package. Regressing a BTreeMap to a HashMap would break this.
+    assert_eq!(to_xml(lcov), xml);
+
+    // Repeat runs must be byte-identical: HashMap iteration order is random
+    // per instance, so hash-order instability would show up here even if a
+    // single comparison could pass by luck.
+    let first = to_xml(lcov);
+    for _ in 0..10 {
+        assert_eq!(to_xml(lcov), first);
+    }
+
+    // Output must not depend on the order records appear in the input.
+    let reversed = "SF:mid/single.rs\nDA:1,5\nend_of_record\nSF:alpha/second.rs\nDA:1,0\nend_of_record\nSF:alpha/first.rs\nDA:1,1\nend_of_record\nSF:zoo/last.rs\nDA:1,1\nFN:1,zFunc\nFNDA:1,zFunc\nend_of_record\n";
+    assert_eq!(to_xml(reversed), xml);
+}
+
+#[test]
 fn test_demangle() {
     let lcov = "TN:\nSF:foo/foo.cpp\nFN:3,_ZN3Foo6answerEv\nFNDA:1,_ZN3Foo6answerEv\nFN:8,_ZN3Foo3sqrEi\nFNDA:1,_ZN3Foo3sqrEi\nDA:3,1\nDA:5,1\nDA:8,1\nDA:10,1\nend_of_record";
     #[cfg(target_os = "macos")]

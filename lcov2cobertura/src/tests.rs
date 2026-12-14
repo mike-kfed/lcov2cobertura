@@ -45,8 +45,20 @@ fn test_parse_with_functions() {
     assert_eq!(foo_summary.line_rate(), 0.5);
     assert_eq!(foo_summary.lines_covered, 1);
     assert_eq!(foo_summary.lines_total, 2);
-    assert_eq!(class.methods.get("(anonymous_1)"), Some(&(1, 1)));
-    assert_eq!(class.methods.get("namedFn"), Some(&(2, 0)));
+    assert_eq!(
+        class.methods.get("(anonymous_1)"),
+        Some(&FunctionHit {
+            line_number: Some(1),
+            hits: 1
+        })
+    );
+    assert_eq!(
+        class.methods.get("namedFn"),
+        Some(&FunctionHit {
+            line_number: Some(2),
+            hits: 0
+        })
+    );
 }
 
 #[test]

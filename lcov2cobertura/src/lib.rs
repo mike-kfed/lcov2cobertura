@@ -96,7 +96,11 @@ impl CompSummary for Package {
     }
 }
 
-type FunctionHit = (usize, usize);
+#[derive(Debug, Default, PartialEq)]
+struct FunctionHit {
+    line_number: Option<usize>,
+    hits: usize,
+}
 
 /// Class data of coverage info
 #[derive(Debug, Default)]
@@ -229,14 +233,27 @@ impl CoverageData {
         method_name: &str,
         method_line: usize,
     ) {
-        self.packages
+        let methods = &mut self
+            .packages
             .get_mut(package_name)
             .unwrap()
             .classes
             .get_mut(class_name)
             .unwrap()
-            .methods
-            .insert(method_name.to_owned(), (method_line, 0));
+            .methods;
+        if let Some(hit) = methods.get_mut(method_name) {
+            if hit.line_number.is_none() {
+                hit.line_number = Some(method_line);
+            }
+        } else {
+            methods.insert(
+                method_name.to_owned(),
+                FunctionHit {
+                    line_number: Some(method_line),
+                    hits: 0,
+                },
+            );
+        }
     }
 
     fn update_method_hits(
@@ -256,9 +273,15 @@ impl CoverageData {
             .methods;
         // avoid allocation if entry exists
         if let Some(hit) = methods.get_mut(method_name) {
-            hit.1 = method_hits;
+            hit.hits = method_hits;
         } else {
-            methods.insert(method_name.to_owned(), (0, method_hits));
+            methods.insert(
+                method_name.to_owned(),
+                FunctionHit {
+                    line_number: None,
+                    hits: method_hits,
+                },
+            );
         }
     }
 
@@ -524,7 +547,9 @@ fn write_methods<D: for<'a> Demangler<'a, 'a>, W: Write>(
     writer.write_event(Event::Start(BytesStart::new("methods")))?;
 
     let mut signature = String::new();
-    for ((symbol, (line, hits)), name) in methods.iter().zip(names.iter().map(String::as_str)) {
+    for ((symbol, FunctionHit { line_number, hits }), name) in
+        methods.iter().zip(names.iter().map(String::as_str))
+    {
         signature.clear();
         match rules[name] {
             SignatureRule::NoSuffix => {}
@@ -540,6 +565,9 @@ fn write_methods<D: for<'a> Demangler<'a, 'a>, W: Write>(
         let mut method = BytesStart::new("method");
         let line_rate = if *hits > 0 { 1. } else { 0. };
         let branch_rate = if *hits > 0 { 1. } else { 0. };
+        // Line numbers are supposed to be 1-based, but when unknown
+        // we rather keep the method in the output with a meaningless line-number than omitting it.
+        let line_number = line_number.unwrap_or(0);
         method.push_attribute(("name", name));
         method.push_attribute(("signature", signature.as_str()));
         method.push_attribute(("complexity", "0"));
@@ -553,7 +581,7 @@ fn write_methods<D: for<'a> Demangler<'a, 'a>, W: Write>(
             .create_element("line")
             .with_attributes([
                 ("hits", s!(hits)),
-                ("number", s!(line)),
+                ("number", s!(line_number)),
                 ("branch", "false"),
             ])
             .write_empty()?;

@@ -83,25 +83,16 @@ impl Package {
 
 impl CompSummary for Package {
     fn summary(&self) -> Summary {
-        let lines_total = self.classes.values().map(|c| c.lines.len()).sum();
-        let lines_covered = self.classes.values().map(|c| c.lines_covered).sum();
-        let branches_total = self
-            .classes
-            .values()
-            .map(|c| c.lines.values().map(|b| b.branches_total).sum::<usize>())
-            .sum();
-        let branches_covered = self
-            .classes
-            .values()
-            .map(|c| c.lines.values().map(|b| b.branches_covered).sum::<usize>())
-            .sum();
-
-        Summary {
-            lines_total,
-            lines_covered,
-            branches_total,
-            branches_covered,
+        let mut summary = Summary::default();
+        for class in self.classes.values() {
+            summary.lines_total += class.lines.len();
+            summary.lines_covered += class.lines_covered;
+            for branch in class.lines.values() {
+                summary.branches_total += branch.branches_total;
+                summary.branches_covered += branch.branches_covered;
+            }
         }
+        summary
     }
 }
 

@@ -255,16 +255,20 @@ impl CoverageData {
         method_name: &str,
         method_hits: usize,
     ) {
-        self.packages
+        let methods = &mut self
+            .packages
             .get_mut(package_name)
             .unwrap()
             .classes
             .get_mut(class_name)
             .unwrap()
-            .methods
-            .entry(method_name.to_owned())
-            .and_modify(|e| e.1 = method_hits)
-            .or_insert((0, method_hits));
+            .methods;
+        // avoid allocation if entry exists
+        if let Some(hit) = methods.get_mut(method_name) {
+            hit.1 = method_hits;
+        } else {
+            methods.insert(method_name.to_owned(), (0, method_hits));
+        }
     }
 
     fn inc_lines_covered(&mut self, package_name: &str, class_name: &str) {

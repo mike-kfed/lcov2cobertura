@@ -415,7 +415,10 @@ pub fn parse_lines<P: AsRef<Path>, B: BufRead>(
                     );
                 }
             }
-            Some("end_of_record") => (),
+            Some("end_of_record") => {
+                relative_file_name.clear();
+                package_name.clear();
+            }
             Some("FNF") => (), // FIXME in real world data
             Some("FNH") => (), // FIXME in real world data
             Some("LF") => (),  // FIXME in real world data

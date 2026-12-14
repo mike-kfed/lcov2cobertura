@@ -163,7 +163,6 @@ pub struct Branch {
 pub struct CoverageData {
     packages: BTreeMap<String, Package>,
     base_dir: String,
-    cdsummary: Summary, // FIXME remove this, done by summary trait!?
 }
 
 impl CompSummary for CoverageData {
@@ -287,10 +286,6 @@ impl CoverageData {
             .unwrap()
             .lines_covered += 1;
     }
-
-    fn inc_lines_total(&mut self) {
-        self.cdsummary.lines_total += 1;
-    }
 }
 
 /// parses from filename
@@ -379,7 +374,6 @@ pub fn parse_lines<P: AsRef<Path>, B: BufRead>(
                     if line_hits > 0 {
                         cov_data.inc_lines_covered(&package_name, &relative_file_name);
                     }
-                    cov_data.inc_lines_total();
                 }
             }
             Some("BRDA") => {
@@ -399,16 +393,12 @@ pub fn parse_lines<P: AsRef<Path>, B: BufRead>(
                 }
             }
             Some("BRF") => {
-                cov_data.cdsummary.branches_total += line
-                    .ok_or_else(|| anyhow::anyhow!("BRF without value"))?
-                    .parse::<usize>()
-                    .unwrap_or(0);
+                // (Branches Found): The total number of conditional branches (e.g., if/else paths, ternary operators, switch cases) detected in that file.
+                // Ignored: only useful for statistics not file conversion
             }
             Some("BRH") => {
-                cov_data.cdsummary.branches_covered += line
-                    .ok_or_else(|| anyhow::anyhow!("BRH without value"))?
-                    .parse::<usize>()
-                    .unwrap_or(0);
+                // (Branches Hit): The number of those conditional branches that were actually executed at least once during your test run.
+                // Ignored: only useful for statistics not file conversion
             }
             Some("FN") => {
                 let mut split = line

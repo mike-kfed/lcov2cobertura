@@ -214,8 +214,8 @@ impl CoverageData {
         line_number: usize,
         branch_hits: usize,
     ) {
-        // Insert default if missing to ensure entry exists
-        self.packages
+        let branch = self
+            .packages
             .get_mut(package_name)
             .unwrap()
             .classes
@@ -224,22 +224,11 @@ impl CoverageData {
             .lines
             .entry(line_number)
             .or_default();
-        // do update
-        self.packages
-            .get_mut(package_name)
-            .unwrap()
-            .classes
-            .get_mut(class_name)
-            .unwrap()
-            .lines
-            .entry(line_number)
-            .and_modify(|branch| {
-                branch.branch = true;
-                branch.branches_total += 1;
-                if branch_hits > 0 {
-                    branch.branches_covered += 1;
-                }
-            });
+        branch.branch = true;
+        branch.branches_total += 1;
+        if branch_hits > 0 {
+            branch.branches_covered += 1;
+        }
     }
 
     fn insert_method(

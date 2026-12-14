@@ -59,12 +59,22 @@ impl<'a> Demangler<'a, '_> for CppDemangler {
     fn demangle(&mut self, ident: &str) -> io::Result<Cow<'a, str>> {
         self.child_in.write_all(format!("{ident}\n").as_bytes())?;
         let mut line = String::new();
-        self.child_out.read_line(&mut line)?;
+        let bytes_read = self.child_out.read_line(&mut line)?;
+        if bytes_read == 0 {
+            return Err(io::Error::new(
+                io::ErrorKind::BrokenPipe,
+                "demangler process closed its standard output",
+            ));
+        }
         Ok(Cow::Owned(line.trim().into()))
     }
 
     fn stop(mut self) -> io::Result<()> {
-        self.child.kill()?;
+        // Drop our copy of stdin so the demangler sees EOF and exits on its own.
+        drop(self.child_in);
+        // Ensure the child is dead and reap it to avoid a zombie.
+        let _ = self.child.kill();
+        self.child.wait()?;
         Ok(())
     }
 }

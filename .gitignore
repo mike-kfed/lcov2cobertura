@@ -14,3 +14,10 @@ Cargo.lock
 !lcov2cobertura/tests/data/*.xml
 /outdir/
 /cobertura_examples/
+
+# Benchmark artifacts (generated inputs, per-run outputs, upstream clone)
+bench/data/
+bench/upstream/
+bench/venv/
+bench/__pycache__/
+*.info

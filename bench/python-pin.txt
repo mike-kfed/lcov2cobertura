@@ -1,0 +1,10 @@
+# Pinned upstream Python implementation (lcov-to-cobertura-xml).
+# Fetch with bench/fetch_python.sh; the clone lands in bench/upstream/
+# (git-ignored) at this exact tag, and the package is installed into
+# bench/venv/ (git-ignored). Bump both lines together when updating.
+UPSTREAM_URL=https://github.com/eriwen/lcov-to-cobertura-xml.git
+UPSTREAM_TAG=v2.1.1
+# v2.1.1's setup.cfg still lists a `License ::` classifier, which
+# setuptools >= 80 rejects when generating metadata. Pin an older
+# setuptools in the venv and install with --no-build-isolation.
+SETUPTOOLS_PIN=68.0.0
